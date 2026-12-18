@@ -1,6 +1,6 @@
 // Tulisan dan tautan umum situs.
 export const SITE = {
-  brand: 'Atap Shingles',
+  brand: 'GNET Atap Shingles',
   whatsapp: '6281313777570', // "Konsultasi Gratis" di e-catalog halaman 6
   whatsappLabel: '0813-1377-7570',
   productSite: 'https://gnetindonesia.com',

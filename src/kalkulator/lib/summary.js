@@ -36,3 +36,26 @@ export function buildSummary({ state, product, planes, results, sum }) {
     'Estimasi awal, belum termasuk aksesoris dan wajib verifikasi gambar kerja.',
   ].join('\n');
 }
+
+/** Pesan pesanan untuk WhatsApp toko, dari hasil yang sudah dihitung. */
+export function orderText({ state, product, planes, results, sum }) {
+  const L = [
+    'Halo GNET, saya ingin memesan GNET Atap Shingles.',
+    `Tipe: ${product.name} (${f2(product.coverage)} m²/bundle)`,
+    `Kebutuhan: ${sum.bundles} bundle`,
+    `Luas order: ${m2(sum.order)} (${planes.length} bidang, sudah termasuk waste)`,
+  ];
+  if (planes.length > 1) planes.forEach((p, i) => L.push(`- ${p.name || `Bidang ${i + 1}`}: ${m2(results[i].order)}`));
+  if (String(state.project || '').trim()) L.push(`Proyek: ${state.project.trim()}`);
+  return L.join('\n');
+}
+
+/** Tautan WhatsApp: nomor -> wa.me (dengan pesan bila ada), tautan lengkap dipakai apa adanya, kosong -> null */
+export function waTo(value, text = '') {
+  const v = String(value || '').trim();
+  if (!v) return null;
+  if (/^https?:\/\//i.test(v)) return v;
+  const digits = v.replace(/\D/g, '').replace(/^0/, '62');
+  if (!digits) return null;
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+}

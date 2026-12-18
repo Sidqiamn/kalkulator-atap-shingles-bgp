@@ -228,3 +228,238 @@
     transition: none;
   }
 }
+
+/* ===== Setelah "Hitung kebutuhan": garis, ikon toko, Find Us (ActionFan.jsx; sama dengan kalkulator Cat Terbaix) ===== */
+.kalk-fan-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: kalk-fan-draw 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes kalk-fan-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.kalk-fan-pop {
+  opacity: 0;
+  transform: scale(0.3) rotate(-14deg);
+  animation: kalk-fan-pop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes kalk-fan-pop {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.kalk-fan-float {
+  animation: kalk-fan-float 3.8s ease-in-out infinite;
+  animation-delay: var(--f, 0s);
+}
+@keyframes kalk-fan-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.kalk-fan-slide {
+  opacity: 0;
+  transform: translateX(-20px);
+  animation: kalk-fan-slide 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes kalk-fan-slide {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.kalk-pin-drop {
+  animation: kalk-pin-drop 0.85s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes kalk-pin-drop {
+  from {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.kalk-pin-ring {
+  animation: kalk-pin-ring 2.4s ease-out infinite;
+}
+@keyframes kalk-pin-ring {
+  from {
+    transform: scale(0.4);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.kalk-stale-ring {
+  animation: kalk-stale-ring 1.9s ease-out infinite;
+}
+@keyframes kalk-stale-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.07, 1.25);
+    opacity: 0;
+  }
+}
+
+/* ===== Kartu jumlah bundle: 3D tilt + border beranimasi (ResultPanel.jsx, lib/useTilt.js; sama dengan Cat Terbaix) =====
+ * miring halus mengikuti kursor + sorotan cahaya (--mx/--my) + kedalaman isi (--px/--py);
+ * cahaya kuning dan ungu berjalan mengelilingi tepi kartu saat hover/fokus, dan beberapa detik setelah dihitung.
+ */
+@property --kalk-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.kalk-tilt {
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  transform-origin: 50% 50%;
+}
+.kalk-tilt.is-tilting {
+  will-change: transform;
+}
+.kalk-glow,
+.kalk-ring,
+.kalk-ring-base,
+.kalk-ring-cursor {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* cincin tipis: hanya bagian tepi yang terlihat */
+.kalk-ring,
+.kalk-ring-base,
+.kalk-ring-cursor {
+  z-index: 2;
+  padding: 2.5px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.kalk-ring-base {
+  background: linear-gradient(160deg, rgba(199, 210, 254, 0.6), rgba(160, 150, 255, 0.16) 38%, rgba(160, 150, 255, 0.12) 70%, rgba(249, 213, 43, 0.34));
+}
+/* dua "komet": kuning dan ungu-putih di seberangnya */
+.kalk-ring {
+  background: conic-gradient(
+    from var(--kalk-a),
+    transparent 0deg 130deg,
+    rgba(249, 213, 43, 0) 130deg,
+    rgba(249, 213, 43, 0.95) 174deg,
+    #fff8d6 178deg,
+    transparent 181deg 250deg,
+    rgba(118, 105, 223, 0) 250deg,
+    #7669df 300deg,
+    #a9a0ff 330deg,
+    #e4e1ff 350deg,
+    #fff 357deg,
+    transparent 360deg
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  animation: kalk-spin 4.4s linear infinite paused;
+}
+.kalk-ring-cursor {
+  background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), rgba(228, 225, 255, 0.95), rgba(150, 140, 255, 0.35) 40%, transparent 72%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+/* pendaran di luar kartu, mengikuti komet */
+.kalk-glow {
+  z-index: -1;
+  inset: 6px;
+  background: conic-gradient(from var(--kalk-a), transparent 0deg 130deg, rgba(249, 213, 43, 0.6) 176deg, transparent 200deg 250deg, #5b4fd0 310deg, #a9a0ff 352deg, transparent 360deg);
+  filter: blur(20px);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  animation: kalk-spin 4.4s linear infinite paused;
+}
+/* sorotan cahaya di dalam kartu mengikuti kursor */
+.kalk-spot {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 0%), rgba(150, 140, 255, 0.22), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.kalk-tilt:is(:hover, :focus-within, [data-lit]) .kalk-ring,
+.kalk-tilt:is(:hover, :focus-within, [data-lit]) .kalk-glow {
+  opacity: 1;
+  animation-play-state: running;
+}
+.kalk-tilt:is(:hover, :focus-within) .kalk-glow {
+  opacity: 0.75;
+}
+.kalk-tilt[data-lit] .kalk-ring,
+.kalk-tilt[data-lit] .kalk-glow {
+  animation-duration: 2.2s;
+}
+.kalk-tilt.is-tilting .kalk-ring-cursor,
+.kalk-tilt.is-tilting .kalk-spot {
+  opacity: 1;
+}
+/* lapisan isi bergeser sedikit berlawanan arah miring: kesan kedalaman */
+.kalk-depth-1 {
+  translate: calc(var(--px, 0) * -4px) calc(var(--py, 0) * -3px);
+}
+.kalk-depth-2 {
+  translate: calc(var(--px, 0) * 9px) calc(var(--py, 0) * 7px);
+}
+@keyframes kalk-spin {
+  to {
+    --kalk-a: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kalk-fan-line,
+  .kalk-fan-pop,
+  .kalk-fan-slide,
+  .kalk-pin-drop {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+  .kalk-fan-float,
+  .kalk-pin-ring,
+  .kalk-stale-ring,
+  .kalk-ring,
+  .kalk-glow {
+    animation: none;
+  }
+}
+@media print {
+  .kalk-glow,
+  .kalk-ring,
+  .kalk-ring-base,
+  .kalk-ring-cursor,
+  .kalk-spot {
+    display: none;
+  }
+}

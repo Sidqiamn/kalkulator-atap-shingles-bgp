@@ -22,7 +22,7 @@ Hasil build bisa diunggah ke hosting mana pun, di akar domain maupun subfolder. 
 
 | Folder | Isi |
 | --- | --- |
-| `src/kalkulator` | Kalkulator Anda. `config.js`, `lib`, dan `components` sama persis dengan proyek gnet-kalkulator-atap |
+| `src/kalkulator` | Kalkulator Anda. Rumusnya (`lib/calc.js`) sama persis dengan proyek gnet-kalkulator-atap |
 | `src/map` | Peta cabang Anda; tampilan dan cara kerjanya tidak diubah |
 | `src/intro` | Animasi pembuka |
 | `src/data` | Data dan tulisan situs: produk, kemiringan, keunggulan, FAQ, menu |
@@ -47,11 +47,12 @@ Hasil build bisa diunggah ke hosting mana pun, di akar domain maupun subfolder. 
 
 ## Kalkulator
 
-`Kalkulator.jsx` adalah `App.jsx` Anda dengan tiga penyesuaian yang ditandai `SITUS`:
+`Kalkulator.jsx` adalah `App.jsx` Anda dengan empat penyesuaian yang ditandai `SITUS`:
 
 1. Motif, bentuk, dan sudut dari bagian lain halaman bisa diterima, dan selalu bisa dibatalkan (`titipan.js`).
 2. Asisten dan bar ringkas di ponsel hanya tampil selama kalkulator ada di layar.
 3. Cetak / PDF hanya mencetak kalkulator. Di peramban yang tidak bisa mencetak, ringkasannya diunduh sebagai PDF (`cetak.js`, `src/utils/laporan.js`).
+4. Hasil tidak dihitung otomatis. Tombol **Hitung kebutuhan** menghitung, lalu muncul Tokopedia, Shopee, WhatsApp (berisi pesan pesanan dari hasil hitung), dan **Find Us!** yang menggulir ke peta cabang (`components/ActionFan.jsx`). Bila isian berubah sesudahnya, hasil ditandai "Perlu dihitung ulang". Kartu jumlah bundle miring mengikuti kursor dan tepinya bercahaya (`lib/useTilt.js`). Alamat toko: `TAUTAN` di `config.js`.
 
 `kalkulator.css` memuat warna dan animasi dari `tailwind.config.js` aslinya.
 

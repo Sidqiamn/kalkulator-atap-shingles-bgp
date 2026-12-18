@@ -1,18 +1,20 @@
-// Kalkulator Anda: isinya App.jsx dari gnet-kalkulator-atap. Alur, rumus, tulisan, dan tampilannya tidak diubah, dan
-// semua berkas lain di folder ini (config.js, lib, components) sama persis dengan aslinya.
+// Kalkulator Anda: isinya App.jsx dari gnet-kalkulator-atap. Rumusnya (lib/calc.js) tidak diubah.
 // Yang disesuaikan supaya bisa hidup di dalam halaman situs ditandai SITUS:
 //  1. motif, bentuk, dan sudut yang dipilih di bagian lain halaman bisa diterima di sini, dengan tombol Batalkan
 //  2. asisten dan bar ringkas di ponsel hanya tampil selama kalkulatornya ada di layar
 //  3. Cetak / PDF hanya mencetak kalkulator, bukan seluruh halaman
+//  4. Hasil tidak lagi dihitung otomatis: tombol "Hitung kebutuhan" (lalu Tokopedia, Shopee, WhatsApp, Find Us), dengan
+//     status "perlu dihitung ulang" bila isian berubah sesudahnya. Alurnya sama dengan kalkulator Cat Terbaix.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PRODUCTS, DEFAULT_PRODUCT } from './config';
 import { TEMPLATES } from './lib/constants';
 import { makePlane, normalizePlane, bumpIdSeed, withRec, evalPlane, summarize, hasData, carryFrom } from './lib/calc';
-import { buildSummary } from './lib/summary';
+import { buildSummary, orderText } from './lib/summary';
 import { m2 } from './lib/format';
 import ProjectInfo from './components/ProjectInfo';
 import PlaneCard from './components/PlaneCard';
 import ResultPanel from './components/ResultPanel';
+import ActionFan from './components/ActionFan';
 import Mascot from './components/Mascot';
 import { Section } from './components/ui';
 import { IconPlus, IconUndo, IconCalc } from './components/icons';
@@ -52,6 +54,10 @@ function saveState(s) {
   }
 }
 
+/** Isian yang memengaruhi hasil (nama bidang dan data proyek tidak): berubah = hasil perlu dihitung ulang */
+const calcKey = (s) => JSON.stringify([s.product, s.planes.map(({ name, ...rest }) => rest)]);
+const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -81,6 +87,21 @@ export default function Kalkulator() {
   useEffect(() => {
     setSaved(saveState(state));
   }, [state]);
+
+  // SITUS 4: hasil hanya dihitung saat tombol "Hitung kebutuhan" diklik
+  const [calc, setCalc] = useState(null); // { key, state, product, results, sum }
+  const [calcRev, setCalcRev] = useState(0);
+  const [computing, setComputing] = useState(false);
+  const cardRef = useRef(null);
+  const timer = useRef(0);
+  const latest = useRef(null);
+  latest.current = { state, product, results, sum };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const stale = Boolean(calc) && calc.key !== calcKey(state);
+  const fresh = Boolean(calc) && !stale;
+  // yang ditampilkan: hasil terakhir; selagi masih sesuai, dengan nama bidang terbaru
+  const view = fresh ? { product, planes: state.planes, results, sum } : calc ? { product: calc.product, planes: calc.state.planes, results: calc.results, sum: calc.sum } : null;
+  const nameOf = (p) => state.planes.find((x) => x.id === p.id)?.name ?? p.name;
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -205,6 +226,60 @@ export default function Kalkulator() {
     });
   };
 
+  /** tombol "Hitung kebutuhan": periksa isian, hitung, lalu kartu hasil berdenyut */
+  const hitung = () => {
+    const now = latest.current;
+    if (!now.sum.count) {
+      setToast({ msg: 'Tambahkan minimal satu bidang atap dulu.' });
+      return;
+    }
+    if (!now.sum.complete) {
+      const i = now.results.findIndex((r) => r.status !== 'ok');
+      const p = now.state.planes[i];
+      const r = now.results[i];
+      const name = p.name || `Bidang ${i + 1}`;
+      setToast({ msg: r.status === 'error' ? `Periksa isian ${name}.` : r.need === 'waste' ? `Isi waste ${name} dulu.` : `Lengkapi ukuran ${name} dulu.` });
+      scrollToPlane(p.id);
+      setTimeout(() => {
+        const card = document.getElementById(`plane-${p.id}`);
+        const field = card?.querySelector('input[aria-invalid="true"]') ?? [...(card?.querySelectorAll('input[inputmode="decimal"]') ?? [])].find((x) => !x.value.trim());
+        field?.focus({ preventScroll: true });
+      }, 500);
+      return;
+    }
+    const commit = () => {
+      const s = latest.current;
+      setComputing(false);
+      if (!s.sum.complete) return;
+      setCalc({ key: calcKey(s.state), state: s.state, product: s.product, results: s.results, sum: s.sum });
+      setCalcRev((n) => n + 1);
+      // kartu berdenyut; memakai properti `scale` supaya tidak bentrok dengan transform efek miring
+      const card = cardRef.current;
+      if (card?.animate && !calmMotion()) card.animate([{ scale: '1' }, { scale: '1.035', offset: 0.3 }, { scale: '1' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    };
+    clearTimeout(timer.current);
+    if (calmMotion()) {
+      commit();
+      return;
+    }
+    // jeda singkat "Menghitung..." supaya perubahan hasil terasa
+    setComputing(true);
+    timer.current = setTimeout(commit, 480);
+  };
+
+  /** Salin dan cetak memakai hasil yang sudah dihitung dan masih sesuai isian */
+  const ensureFresh = () => {
+    if (!calc) {
+      setToast({ msg: 'Klik "Hitung kebutuhan" terlebih dulu.', action: { label: 'Hitung sekarang', fn: hitung } });
+      return false;
+    }
+    if (stale) {
+      setToast({ msg: 'Isian berubah. Hitung ulang supaya hasilnya sesuai.', action: { label: 'Hitung ulang', fn: hitung } });
+      return false;
+    }
+    return true;
+  };
+
   const toggleCollapse = (id) =>
     setCollapsed((c) => {
       const n = new Set(c);
@@ -215,20 +290,33 @@ export default function Kalkulator() {
 
   const resetAll = () => {
     const prev = state;
+    const prevCalc = calc;
+    clearTimeout(timer.current);
+    setComputing(false);
     setState(freshState());
+    setCalc(null);
     setTplUndo(null);
     setCollapsed(new Set());
-    setToast({ msg: 'Estimasi baru dimulai', action: { label: 'Batalkan', fn: () => setState(prev) } });
+    setToast({
+      msg: 'Estimasi baru dimulai',
+      action: {
+        label: 'Batalkan',
+        fn: () => {
+          setState(prev);
+          setCalc(prevCalc);
+        },
+      },
+    });
   };
 
   const copySummary = async () => {
-    if (!sum.complete) return;
+    if (!ensureFresh() || !sum.complete) return;
     const ok = await copyText(buildSummary({ state, product, planes: state.planes, results, sum }));
     setToast({ msg: ok ? 'Ringkasan disalin ke clipboard' : 'Browser membatasi fitur salin. Gunakan Cetak / PDF.' });
   };
 
   return (
-    <div ref={root} data-lengkap={sum.complete} className="pb-28 lg:pb-12 print:pb-0">
+    <div ref={root} data-lengkap={fresh && sum.complete} className="pb-28 lg:pb-12 print:pb-0">
       <header className="relative overflow-hidden bg-gradient-to-br from-navy via-navy-700 to-navy-600 text-white print:bg-none print:text-navy">
         <div
           aria-hidden="true"
@@ -249,7 +337,7 @@ export default function Kalkulator() {
           </p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold print:hidden">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
-              <IconCalc className="h-3.5 w-3.5" /> Hitung otomatis
+              <IconCalc className="h-3.5 w-3.5" /> Hitung dengan satu klik
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
               <span className={`h-1.5 w-1.5 rounded-full ${saved ? 'bg-emerald-300' : 'bg-slate-300'}`} />
@@ -312,11 +400,36 @@ export default function Kalkulator() {
                 <li>Ukuran harus sudah termasuk overstek bila overstek ditutup shingles.</li>
               </ul>
             </details>
+
+            <ActionFan
+              open={Boolean(calc)}
+              calcRev={calcRev}
+              stale={stale}
+              computing={computing}
+              waText={view ? orderText({ state, product: view.product, planes: view.planes.map((p) => ({ ...p, name: nameOf(p) })), results: view.results, sum: view.sum }) : ''}
+              onHitung={hitung}
+              onReset={resetAll}
+              onNote={(msg) => setToast({ msg })}
+            />
           </Section>
         </div>
 
         <aside id="hasil" className="lg:sticky lg:top-6 lg:self-start print:mt-6">
-          <ResultPanel sum={sum} product={product} planes={state.planes} results={results} onCopy={copySummary} onPrint={() => cetakEstimasi({ state, product, results, sum })} onReset={resetAll} onJump={scrollToPlane} />
+          <ResultPanel
+            view={view}
+            live={sum}
+            product={product}
+            status={fresh ? 'fresh' : stale ? 'stale' : 'none'}
+            calcRev={calcRev}
+            computing={computing}
+            cardRef={cardRef}
+            nameOf={nameOf}
+            onHitung={hitung}
+            onCopy={copySummary}
+            onPrint={() => ensureFresh() && cetakEstimasi({ state, product, results, sum })}
+            onReset={resetAll}
+            onJump={scrollToPlane}
+          />
         </aside>
       </div>
 
@@ -331,11 +444,22 @@ export default function Kalkulator() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Jumlah bundle</p>
-            <p className="text-2xl font-extrabold leading-tight tabular-nums">
-              {sum.complete ? `${sum.bundles} bundle` : '—'}
-              {sum.complete && <span className="ml-2 text-xs font-semibold text-indigo-200">{m2(sum.order)}</span>}
+            <p className={`text-2xl font-extrabold leading-tight tabular-nums ${stale ? 'opacity-55' : ''}`}>
+              {view ? `${view.sum.bundles} bundle` : '—'}
+              {view && <span className="ml-2 text-xs font-semibold text-indigo-200">{m2(view.sum.order)}</span>}
             </p>
           </div>
+          {!fresh ? (
+            <button
+              type="button"
+              onClick={hitung}
+              disabled={computing}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f9d52b] px-4 py-2.5 text-sm font-extrabold text-navy disabled:opacity-70"
+            >
+              <IconCalc className="h-4 w-4" />
+              {computing ? 'Menghitung…' : stale ? 'Hitung ulang' : 'Hitung'}
+            </button>
+          ) : (
           <a
             href="#hasil"
             onClick={(e) => {
@@ -346,10 +470,11 @@ export default function Kalkulator() {
           >
             Rincian ↓
           </a>
+          )}
         </div>
       </div>
 
-      {pernahTampil && <Mascot sum={sum} product={product} />}
+      {pernahTampil && <Mascot sum={fresh ? sum : { ...sum, complete: false }} wait={stale ? 'stale' : !fresh && sum.complete ? 'ready' : null} product={product} />}
       </div>
 
       {toast && (
@@ -365,7 +490,7 @@ export default function Kalkulator() {
                 }}
                 className="inline-flex items-center gap-1 font-bold text-[#FFD2A6]"
               >
-                <IconUndo className="h-3.5 w-3.5" /> {toast.action.label}
+                {toast.action.label === 'Batalkan' ? <IconUndo className="h-3.5 w-3.5" /> : <IconCalc className="h-3.5 w-3.5" />} {toast.action.label}
               </button>
             )}
           </div>

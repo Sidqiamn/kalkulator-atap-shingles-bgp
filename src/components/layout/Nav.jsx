@@ -68,8 +68,8 @@ export function Nav() {
   return (
     <header ref={bar} className={`fixed inset-x-0 top-0 z-40 text-white transition-colors duration-300 ${solid ? 'stripe bg-navy' : 'border-b-[5px] border-transparent'}`}>
       <div className="wrap flex h-[68px] items-center gap-6">
-        <a {...linkTo('beranda')} aria-label="Atap Shingles, ke atas halaman" className="shrink-0">
-          <Logo data-logo-nav="" className="h-[29px] w-auto sm:h-8" />
+        <a {...linkTo('beranda')} aria-label="GNET Atap Shingles, ke atas halaman" className="shrink-0">
+          <Logo data-logo-nav="" className="h-6 w-auto min-[25rem]:h-[29px] sm:h-8" />
         </a>
         <nav aria-label="Menu utama" className="ml-auto hidden xl:block">
           <ul className="flex items-center gap-1">
@@ -86,7 +86,7 @@ export function Nav() {
             ))}
           </ul>
         </nav>
-        <a {...calculatorLink} className="btn btn-sun ml-auto min-h-11 px-5 max-[479px]:hidden xl:ml-0">
+        <a {...calculatorLink} className="btn btn-sun ml-auto min-h-11 px-5 max-[559px]:hidden xl:ml-0">
           Mulai hitung
         </a>
         <button
@@ -94,7 +94,7 @@ export function Nav() {
           onClick={() => setOpen(true)}
           aria-label="Buka menu"
           aria-haspopup="dialog"
-          className="-mr-2 grid max-[479px]:ml-auto size-12 place-items-center rounded-full hover:bg-white/12 xl:hidden"
+          className="-mr-2 grid max-[559px]:ml-auto size-12 place-items-center rounded-full hover:bg-white/12 xl:hidden"
         >
           <Menu size="1.625rem" />
         </button>
@@ -103,7 +103,7 @@ export function Nav() {
       <dialog ref={sheet} onClose={() => setOpen(false)} aria-label="Menu" className="stripe m-0 h-dvh max-h-none w-full max-w-none bg-navy p-0 text-white backdrop:bg-night/60">
         <div className="wrap flex min-h-full flex-col pb-8">
           <div className="flex h-[68px] items-center justify-between">
-            <Logo className="h-[29px] w-auto sm:h-8" />
+            <Logo className="h-6 w-auto min-[25rem]:h-[29px] sm:h-8" />
             <button type="button" onClick={() => setOpen(false)} aria-label="Tutup menu" className="-mr-2 grid size-12 place-items-center rounded-full hover:bg-white/12">
               <X size="1.625rem" />
             </button>

@@ -20,9 +20,11 @@ export const VIEW = (() => {
 export const LEGS = letters.slice(0, 2).join('');
 /** "tap Shingles" tanpa huruf A. */
 export const NAME = letters.slice(2).join('');
+/** "GNET" di kiri huruf A. */
+export const PREFIX = WORDMARK.prefix;
 export const RIDGE = ridge;
 export const DOT = dot;
-export const LOGO = { letters: WORDMARK.letters, accents: WORDMARK.accents };
+export const LOGO = { prefix: WORDMARK.prefix, letters: WORDMARK.letters, accents: WORDMARK.accents };
 
 const [apex, right, left] = points(ridge);
 /** Segitiga bubungan: puncak, sudut kanan, sudut kiri. Sama sisi, jadi semua garis di animasi ini bersudut 60°. */

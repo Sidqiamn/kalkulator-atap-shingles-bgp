@@ -1,5 +1,5 @@
 // Koreografi animasi pembuka. Satu gerakan kamera yang menerus: atap emas besar disusun lembar demi lembar, kamera
-// mundur, dan atap itu ternyata bubungan huruf A pada logo. Semua garis, tepi topeng, dan sapuan cahaya bersudut 60°,
+// mundur, dan atap itu ternyata bubungan huruf A pada logo; "GNET" dan "tap Shingles" keluar dari balik kedua kakinya. Semua garis, tepi topeng, dan sapuan cahaya bersudut 60°,
 // sama dengan sudut atap di logonya.
 import { CustomEase } from 'gsap/CustomEase';
 import { gsap } from '../animations/gsap.js';
@@ -13,6 +13,7 @@ const DIR = { left: [-25.4 / 50.805, 44 / 50.805], right: [25.4 / 50.805, 44 / 5
 const SLOPE = 25.4 / 44; // geser mendatar tiap satu satuan turun, untuk garis 60°
 const LEG_EDGE = 116; // tepi luar kaki kanan huruf A di garis dasar
 const FULL = 960; // tepi topeng setelah seluruh nama terlihat
+const FULL_FRONT = -420; // tepi topeng setelah seluruh "GNET" terlihat
 
 /** Topeng nama: jajaran genjang dari kaki kanan huruf A sampai x, kedua sisinya sejajar dengan kaki itu. */
 const band = (x) => {
@@ -20,16 +21,22 @@ const band = (x) => {
   return `${LEG_EDGE + top * SLOPE},${top} ${x + top * SLOPE},${top} ${x + bottom * SLOPE},${bottom} ${LEG_EDGE + bottom * SLOPE},${bottom}`;
 };
 
+/** Topeng "GNET": dari kaki kiri huruf A (tepi luarnya melewati titik 0 di garis dasar) ke kiri sampai x, sejajar kaki itu. */
+const bandFront = (x) => {
+  const [top, bottom] = [-130, 50];
+  return `${x - top * SLOPE},${top} ${-top * SLOPE},${top} ${-bottom * SLOPE},${bottom} ${x - bottom * SLOPE},${bottom}`;
+};
+
 /** Ukuran dan letak semua unsur untuk satu ukuran layar, dalam piksel. */
 export function measure(width, height) {
-  const logo = Math.min(Math.max(width * 0.4, 300), 640, width - 56);
+  const logo = Math.min(Math.max(width * 0.5, 320), 860, width - 40); // lebar logo lengkap "GNET Atap Shingles"
   const roof = Math.min(height * 0.46, width * 0.6);
   return {
     width,
     height,
     logo,
     big: roof / ROOF.height, // kamera dekat: bubungan mengisi layar
-    mid: (logo / VIEW.w) * 1.9, // huruf A sendirian
+    mid: (logo / VIEW.w) * 2.3, // huruf A sendirian
     small: logo / VIEW.w, // logo lengkap
     cx: width / 2,
     cy: height * 0.465,
@@ -47,6 +54,7 @@ export function measure(width, height) {
 export function buildTimeline({ el, light, size, target, on }) {
   const cam = { x: ROOF.cx, y: ROOF.apex[1] + ROOF.height * 0.56, s: size.big, cx: size.cx, cy: size.cy };
   const mask = { x: LEG_EDGE };
+  const front = { x: 0 };
   const hex = { y: -46, r: -120, s: 0.3 };
   const far = size.reach / size.big; // panjang garis rangka dalam satuan logo
   const tall = size.height > size.width;
@@ -56,12 +64,13 @@ export function buildTimeline({ el, light, size, target, on }) {
     el.camera.setAttribute('transform', `translate(${(cam.cx - cam.x * cam.s).toFixed(3)} ${(cam.cy - cam.y * cam.s).toFixed(3)}) scale(${cam.s.toFixed(5)})`);
   };
   const openMask = () => el.mask.setAttribute('points', band(mask.x));
+  const openFront = () => el.maskFront.setAttribute('points', bandFront(front.x));
   const placeDot = () => {
     const [x, y] = DOT_CENTRE;
     el.dot.setAttribute('transform', `translate(${x} ${y + hex.y}) rotate(${hex.r}) scale(${hex.s}) translate(${-x} ${-y})`);
   };
   // huruf menyala saat cahaya lewat: gradasi putih ke biru pucat yang digeser dari kiri ke kanan
-  const glow = { x: -420 };
+  const glow = { x: -820 };
   const placeGlow = () => el.glow.setAttribute('gradientTransform', `translate(${glow.x.toFixed(1)} 0) skewX(30)`);
 
   // rata-rata jeda antargambar; kalau perangkatnya keberatan, latar digambar lebih kasar
@@ -109,6 +118,7 @@ export function buildTimeline({ el, light, size, target, on }) {
   placeDot();
   placeGlow();
   openMask();
+  openFront();
   drawSlopes();
 
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' }, onUpdate: frame });
@@ -161,14 +171,16 @@ export function buildTimeline({ el, light, size, target, on }) {
     .to(bg, { calm: 1, duration: 0.9, ease: 'sine.inOut' }, 'nama')
     .to(mask, { x: FULL, duration: 0.98, ease: 'power2.inOut', onUpdate: openMask }, 'nama+=0.1')
     .fromTo(el.name, { x: -34 }, { x: 0, duration: 1.05, ease: 'power3.out' }, 'nama+=0.1')
+    .to(front, { x: FULL_FRONT, duration: 0.98, ease: 'power2.inOut', onUpdate: openFront }, 'nama+=0.1')
+    .fromTo(el.prefix, { x: 34 }, { x: 0, duration: 1.05, ease: 'power3.out' }, 'nama+=0.1')
     .set(el.dot, { opacity: 1 }, 'nama+=0.6')
     .to(hex, { y: 0, r: 0, s: 1, duration: 0.58, ease: 'back.out(1.6)', onUpdate: placeDot }, 'nama+=0.6');
 
   // 6. Sapuan cahaya, slogan, dan garis tipis
   tl.addLabel('slogan', 2.68)
     .fromTo(bg, { beam: -0.9 }, { beam: 2.6, duration: 1.15, ease: 'sine.inOut' }, 'slogan-=0.06')
-    .to(glow, { x: 1000, duration: 0.95, ease: 'sine.inOut', onUpdate: placeGlow }, 'slogan+=0.02')
-    .fromTo(el.sheen, { x: -320, opacity: 1 }, { x: 1080, opacity: 1, duration: 0.9, ease: 'sine.inOut' }, 'slogan+=0.02')
+    .to(glow, { x: 1000, duration: 1.1, ease: 'sine.inOut', onUpdate: placeGlow }, 'slogan-=0.06')
+    .fromTo(el.sheen, { x: -320, opacity: 1 }, { x: 1080, opacity: 1, duration: 0.9, ease: 'sine.inOut' }, 'slogan+=0.12')
     .fromTo(
       el.letters,
       { opacity: 0, x: (i, _, all) => (i - (all.length - 1) / 2) * size.logo * 0.0062 },
@@ -202,6 +214,7 @@ export function buildTimeline({ el, light, size, target, on }) {
 export function buildQuiet({ el, size, on }) {
   el.camera.setAttribute('transform', `translate(${size.cx - VIEW.cx * size.small} ${size.cy - VIEW.cy * size.small}) scale(${size.small})`);
   el.mask.setAttribute('points', band(FULL));
+  el.maskFront.setAttribute('points', bandFront(FULL_FRONT));
   gsap.set(el.legsClip, { attr: { height: 54 } });
   el.glow.setAttribute('gradientTransform', 'translate(1000 0) skewX(30)');
   gsap.set([el.ridge, el.dot, ...el.letters], { opacity: 1 });

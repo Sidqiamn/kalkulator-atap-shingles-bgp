@@ -47,7 +47,7 @@ export function Footer() {
       <div className="border-t-[5px] border-sun bg-navy text-white">
         <div className="wrap grid gap-x-14 gap-y-10 py-14 lg:grid-cols-[1.2fr_1fr_1fr]">
           <div>
-            <Logo className="h-10 w-auto" />
+            <Logo className="h-7 w-auto max-w-full min-[25rem]:h-8 sm:h-10" />
             <p className="mt-5 max-w-[36ch] text-sky">Atap bitumen GNET dalam empat motif. Lihat di rumah 3D, hitung kebutuhannya, lalu beli di cabang terdekat.</p>
           </div>
           <nav aria-label="Menu kaki halaman">

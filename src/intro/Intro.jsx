@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useReducedMotion } from '../hooks/useMediaQuery.js';
-import { DOT, LEGS, LOGO, NAME, RIDGE, ROOF, TILES, toPoints } from './logoParts.js';
+import { DOT, LEGS, LOGO, NAME, PREFIX, RIDGE, ROOF, TILES, toPoints } from './logoParts.js';
 import { createRoofLight } from './roofLight.js';
 import { useIntro } from './state.js';
 import { buildQuiet, buildTimeline, measure } from './timeline.js';
@@ -50,6 +50,8 @@ function Opening() {
       'legsClip',
       'mask',
       'name',
+      'maskFront',
+      'prefix',
       'dot',
       'sheen',
       'glow',
@@ -196,7 +198,7 @@ function Opening() {
   );
 
   return (
-    <div ref={root} className="intro-layar" role="dialog" aria-modal="true" aria-label="Animasi pembuka Atap Shingles">
+    <div ref={root} className="intro-layar" role="dialog" aria-modal="true" aria-label="Animasi pembuka GNET Atap Shingles">
       <canvas data-i="canvas" aria-hidden="true" />
       <div data-i="plain" className="intro-polos" aria-hidden="true">
         <svg viewBox="0 0 692.8 100" preserveAspectRatio="xMidYMin slice">
@@ -211,6 +213,9 @@ function Opening() {
           </clipPath>
           <clipPath id="intro-nama">
             <polygon data-i="mask" points="104,-125 104,45" />
+          </clipPath>
+          <clipPath id="intro-depan">
+            <polygon data-i="maskFront" points="0,-125 0,45" />
           </clipPath>
           <clipPath id="intro-emas">
             <path d={LOGO.accents} />
@@ -262,6 +267,9 @@ function Opening() {
           <line data-i="right" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           <g clipPath="url(#intro-nama)">
             <path data-i="name" d={NAME} fill="url(#intro-nyala)" />
+          </g>
+          <g clipPath="url(#intro-depan)">
+            <path data-i="prefix" d={PREFIX} fill="url(#intro-nyala)" />
           </g>
           <path data-i="dot" d={DOT} fill="#f9d52b" />
           <g clipPath="url(#intro-emas)">

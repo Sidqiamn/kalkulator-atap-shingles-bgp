@@ -29,8 +29,10 @@ function readMinimized() {
   return window.innerWidth < 1024;
 }
 
-function getMessage(sum, product, greeting) {
+function getMessage(sum, product, greeting, wait) {
   if (greeting) return { mood: 'wave', title: 'Selamat datang', text: 'Saya siap membantu menghitung kebutuhan atap shingles Anda.' };
+  if (wait === 'stale' && !sum.errorCount) return { mood: 'idle', title: 'Isian berubah', text: 'Klik Hitung ulang supaya jumlah bundle sesuai isian terbaru.' };
+  if (wait === 'ready') return { mood: 'idle', title: 'Siap dihitung', text: 'Semua bidang lengkap. Klik Hitung kebutuhan untuk melihat jumlah bundle.' };
   if (sum.complete) {
     return { mood: 'happy', title: 'Estimasi siap', text: `Total ${sum.bundles} bundle ${product.name}. Siap digunakan untuk penawaran awal.` };
   }
@@ -41,7 +43,7 @@ function getMessage(sum, product, greeting) {
   return { mood: 'idle', title: 'Menunggu ukuran', text: `Silakan lengkapi ukuran ${sum.pending} bidang lagi.` };
 }
 
-export default function Mascot({ sum, product }) {
+export default function Mascot({ sum, product, wait = null }) {
   const reduce = useReducedMotion();
   const [greeting, setGreeting] = useState(true);
   const [minimized, setMinimized] = useState(readMinimized);
@@ -62,7 +64,7 @@ export default function Mascot({ sum, product }) {
     }
   };
 
-  const liveKey = JSON.stringify(getMessage(sum, product, greeting));
+  const liveKey = JSON.stringify(getMessage(sum, product, greeting, wait));
   const msg = JSON.parse(useSettled(liveKey, greeting ? 0 : 450));
   const [scope, animate] = useAnimate();
 

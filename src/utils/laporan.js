@@ -36,6 +36,7 @@ function logoImage() {
   g.scale(scale, scale);
   g.translate(-x, -y);
   g.fillStyle = '#ffffff';
+  g.fill(new Path2D(WORDMARK.prefix));
   g.fill(new Path2D(WORDMARK.letters));
   g.fillStyle = GOLD;
   g.fill(new Path2D(WORDMARK.accents));
