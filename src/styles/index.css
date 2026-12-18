@@ -1,0 +1,393 @@
+@import 'tailwindcss';
+@import './fonts.css';
+@import './print.css';
+@import '../kalkulator/kalkulator.css';
+
+@theme {
+  --color-navy: #101a52;
+  --color-night: #0a1138; /* navy yang lebih dalam untuk alas panggung 3D */
+  --color-royal: #172b87;
+  --color-sun: #f9d52b;
+  --color-mist: #f4f6fa;
+  --color-ink: #20242c;
+  --color-steel: #4d566e; /* teks pendamping di atas putih */
+  --color-line: #d8deeb;
+  --color-sky: #c9d4f5; /* teks pendamping di atas navy */
+  --color-alert: #b3261e;
+
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-stage: 28px; /* panggung besar: peta, pratinjau 3D */
+  --radius-field: 12px; /* isian */
+
+  --text-title: clamp(2rem, 1.25rem + 2.9vw, 3.5rem);
+  --text-title--line-height: 1.06;
+  --text-title--letter-spacing: -0.032em;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.55;
+
+  --ease-roof: cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  /* diganti dua varian di bawah, yang ikut memperhitungkan skala situs */
+  --breakpoint-xl: initial;
+  --breakpoint-2xl: initial;
+}
+
+/*
+ * Skala situs. Di komputer semuanya digambar 85% sampai lebar layar sekitar 1940px, lalu membesar pelan di monitor
+ * yang lebih lebar. Ponsel dan tablet tetap 100%. Mengubah skala: ganti --skala, lalu kalikan batas xl (80rem) dan
+ * 2xl (96rem) di bawah dengan angka yang sama, supaya susunannya ikut.
+ */
+:root {
+  --skala: 85%;
+  --nav: 73px; /* tinggi navigasi beserta garis kuningnya */
+  --tepi: clamp(1.25rem, 3.6vw, 4.5rem); /* jarak isi ke tepi layar; navigasi, halaman pembuka, dan semua bagian sejajar di sini */
+  --isi: 124rem; /* lebar isi terbesar di monitor yang sangat lebar */
+}
+@media (min-width: 64rem) and (pointer: fine) {
+  html {
+    font-size: clamp(var(--skala), 0.7vw, 125%);
+  }
+}
+@custom-variant xl {
+  @media (min-width: 80rem), ((min-width: 68rem) and (pointer: fine)) {
+    @slot;
+  }
+}
+@custom-variant 2xl {
+  @media (min-width: 96rem), ((min-width: 81.6rem) and (pointer: fine)) {
+    @slot;
+  }
+}
+
+/* Laptop dengan jendela yang pendek: jarak dan judulnya dirapatkan supaya satu bagian muat di layar. */
+@custom-variant pendek {
+  @media (min-width: 64rem) and (max-height: 43rem) {
+    @slot;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: calc(var(--nav) + 1rem);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  fieldset {
+    min-width: 0; /* bawaan peramban: selebar isinya, membuat halaman ponsel melebar */
+  }
+  button,
+  summary,
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sun);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-light :focus-visible {
+    outline-color: var(--color-royal);
+  }
+  [tabindex='-1']:focus {
+    outline: none; /* tujuan pengguliran, bukan tombol */
+  }
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-navy);
+  }
+}
+
+@utility wrap {
+  width: min(100% - 2 * var(--tepi), var(--isi));
+  margin-inline: auto;
+}
+
+/* Langit malam di belakang setiap model 3D. */
+@utility stage-sky {
+  background: radial-gradient(85% 75% at 50% 62%, #2c49bd 0%, var(--color-royal) 42%, var(--color-navy) 74%, var(--color-night) 100%);
+}
+
+/* Angka hitungan: lebar digit sama supaya tidak bergoyang saat berubah. */
+@utility figures {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Garis kuning di bawah navigasi dan di atas kaki halaman. */
+@utility stripe {
+  border-bottom: 5px solid var(--color-sun);
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 text-base font-semibold whitespace-nowrap;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s,
+      transform 0.25s var(--ease-roof);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-45;
+  }
+  .btn-sun {
+    @apply bg-sun text-navy hover:bg-white;
+  }
+  .on-light .btn-sun {
+    @apply hover:bg-navy hover:text-white;
+  }
+  .btn-navy {
+    @apply bg-navy text-white hover:bg-royal;
+  }
+  .btn-line {
+    @apply border border-current/35 hover:border-current;
+  }
+  .btn-quiet {
+    @apply px-3 underline decoration-current/30 underline-offset-4 hover:decoration-current;
+  }
+
+  .range {
+    --fill: 50%;
+    appearance: none;
+    width: 100%;
+    height: 32px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range-dark .range {
+    --track-on: var(--color-sun);
+    --track-off: rgb(255 255 255 / 0.22);
+    --thumb-ring: #fff;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--track-on, var(--color-royal)) var(--fill), var(--track-off, var(--color-line)) var(--fill));
+  }
+  .range::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track-off, var(--color-line));
+  }
+  .range::-moz-range-progress {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track-on, var(--color-royal));
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -10px;
+    border-radius: 50%;
+    border: 4px solid var(--thumb-ring, var(--color-navy));
+    background: var(--color-sun);
+  }
+  .range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 4px solid var(--thumb-ring, var(--color-navy));
+    background: var(--color-sun);
+  }
+}
+
+/* Baris judul yang naik dari balik topeng; ruang tambahan supaya ekor huruf g, p, y tidak terpotong. */
+.reveal-line {
+  padding-bottom: 0.16em;
+}
+.reveal-line-mask {
+  margin-bottom: -0.16em;
+}
+
+/* Halaman pembuka. Letak gambar awal mengikuti aturan yang sama dengan heroFrame() di three/HeroStage.jsx,
+   jadi saat kanvas 3D menggantikannya tidak ada yang bergeser. */
+.hero {
+  container-type: size;
+  height: 100svh;
+  min-height: 600px;
+  max-height: 1280px;
+}
+.hero-title {
+  font-size: clamp(2.375rem, min(4.5cqw, 8.4cqh), 5.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+}
+.hero-content {
+  display: flex;
+  flex-direction: column;
+}
+.hero-actions {
+  margin-top: 28px;
+}
+.hero-picker {
+  margin-top: auto;
+}
+.hero-near {
+  /* titik atap yang tetap diam saat gambarnya mendekat selama digulir */
+  --r: calc(max(100cqw, 100cqh * 16 / 9) * 1.07);
+  transform-origin: calc(100% - var(--r) * 0.315) calc(100% - var(--r) * 0.2531);
+  will-change: transform;
+}
+.hero-poster {
+  position: absolute;
+  max-width: none;
+  width: var(--r);
+  height: auto;
+  right: calc(var(--r) * -0.025);
+  bottom: calc(var(--r) * -0.01125);
+}
+.hero-shade {
+  background: linear-gradient(90deg, rgb(10 17 56 / 0.5), rgb(10 17 56 / 0.24) 32%, transparent 54%), linear-gradient(0deg, rgb(10 17 56 / 0.5), transparent 24%);
+}
+@container (max-aspect-ratio: 1.05) {
+  .hero-near {
+    --r: calc(100cqw / 0.6);
+    transform-origin: calc(var(--r) * 0.295) calc(72cqh - var(--r) * 0.2644);
+  }
+  .hero-poster {
+    right: auto;
+    left: calc(var(--r) * -0.365);
+    bottom: auto;
+    top: calc(72cqh - var(--r) * 0.5625);
+    mask-image: linear-gradient(0deg, transparent 0, #000 17%);
+  }
+  .hero-shade {
+    background: linear-gradient(180deg, transparent 42%, rgb(10 17 56 / 0.1) 60%, rgb(10 17 56 / 0.6) 74%);
+  }
+  .hero-title {
+    font-size: clamp(2.125rem, min(9.6cqw, 5.4cqh), 4.5rem);
+  }
+  /* layar tegak: tombol pindah ke bawah, dekat ibu jari */
+  .hero-actions {
+    order: 2;
+    margin-top: 12px;
+  }
+  .hero-actions > * {
+    flex: 1;
+  }
+}
+@container (max-aspect-ratio: 1.05) and (max-height: 740px) {
+  .hero-lead {
+    display: none;
+  }
+}
+
+/* Lembaran yang terbuka lapis demi lapis: hanya transform, jadi dikerjakan kartu grafis tanpa menggambar ulang. */
+.lapisan {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+.lapisan-bingkai {
+  --buka: 0;
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: min(116cqw, 156cqh);
+  aspect-ratio: 13 / 6;
+  translate: -52.5% -50%;
+}
+.lapis {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, calc(var(--urut) * (1.1% + var(--buka) * 14.6%)), 0);
+  transition: translate 0.6s var(--ease-roof);
+  will-change: transform;
+}
+.lapis[data-aktif] {
+  translate: 8.4% -4.5%; /* ditarik keluar searah panjang lembarannya */
+}
+.lapis img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lapis-titik {
+  position: absolute;
+  left: 85.6%;
+  top: 28.5%;
+  width: 0.875rem;
+  height: 0.875rem;
+  translate: -50% -50%;
+  scale: 0;
+  border: 3px solid var(--color-navy);
+  border-radius: 50%;
+  background: var(--color-sun);
+  transition: scale 0.35s var(--ease-roof);
+}
+.lapis-titik.di-perekat {
+  left: 83.2%;
+  top: 27.4%;
+}
+.lapis[data-aktif] .lapis-titik {
+  scale: 1;
+}
+
+/* Etalase: gambar lembaran yang digeser di lantai studio. Ukurannya mengikuti panggung, lihat SheetRing.jsx. */
+.etalase {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+}
+.etalase-lembar {
+  position: absolute;
+  left: 50%;
+  bottom: 2cqh;
+  width: min(98cqw, 208cqh);
+  margin-left: calc(min(98cqw, 208cqh) / -2);
+  aspect-ratio: 11 / 5;
+  transform-origin: 50% 82%;
+  will-change: transform, opacity;
+  perspective: 1600px;
+}
+.etalase-miring {
+  position: relative;
+  height: 100%;
+  transition: transform 0.5s ease-out;
+}
+.etalase-miring img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Tanda tunggu di panggung 3D: bubungan kuning turun ke atas rumahnya. */
+.stage-wait:not(.siap) svg path:last-child {
+  animation: ridge 1.1s var(--ease-roof) infinite alternate;
+}
+@keyframes ridge {
+  from {
+    transform: translateY(-26px);
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

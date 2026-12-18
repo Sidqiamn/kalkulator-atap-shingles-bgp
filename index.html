@@ -1,10 +1,29 @@
 <!doctype html>
 <html lang="id">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#180F5E" />
-    <title>GNET Atap Shingles | Kalkulator Kebutuhan</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atap Shingles: kalkulator kebutuhan atap bitumen</title>
+    <meta name="description" content="Hitung kebutuhan atap shingles bitumen dari ukuran bangunan, lihat motifnya di model 3D, dan temukan cabang terdekat." />
+    <meta name="theme-color" content="#101a52" />
+    <script>
+      // Animasi pembuka diputar setiap kali website dibuka. Diputuskan di sini supaya layar langsung biru tua sejak
+      // gambar pertama. Menambahkan ?intro=off di alamat melewatinya, berguna saat mengerjakan bagian lain halaman.
+      (function () {
+        var html = document.documentElement;
+        if (/[?&]intro=off\b/.test(location.search)) return;
+        html.className += ' intro intro-gulung';
+        setTimeout(function () { if (!/intro-siap/.test(html.className)) html.className = ''; }, 7000); // jaga-jaga bila skrip gagal dimuat
+      })();
+    </script>
+    <style>
+      html.intro { background: #172d70; }
+      html.intro-gulung { scrollbar-color: #172d70 #172d70; }
+      html.intro:not(.intro-buka)::before { content: ''; position: fixed; inset: 0; z-index: 80; background: #172d70; }
+    </style>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="./hero/poster.webp" type="image/webp" media="(min-width: 821px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="./hero/poster-s.webp" type="image/webp" media="(max-width: 820px)" fetchpriority="high" />
   </head>
   <body>
     <div id="root"></div>

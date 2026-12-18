@@ -1,0 +1,17 @@
+/*
+ * Saat hasil kalkulator sudah lengkap, yang tercetak hanya kalkulatornya, dengan tata letak cetak aslinya
+ * (kelas print: di dalam komponennya). Tanpa hasil, halaman tercetak biasa.
+ */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has([data-lengkap='true']) #root > :not(main),
+  body:has([data-lengkap='true']) main > :not(#kalkulator) {
+    display: none;
+  }
+}

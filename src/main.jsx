@@ -1,11 +1,5 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import '@fontsource-variable/plus-jakarta-sans';
-import App from './App';
-import './index.css';
+import { createRoot } from 'react-dom/client';
+import { Home } from './pages/Home.jsx';
+import './styles/index.css';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+createRoot(document.getElementById('root')).render(<Home />);

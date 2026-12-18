@@ -1,70 +1,76 @@
-# Kalkulator Kebutuhan GNET Atap Shingles (React + Tailwind)
+# Atap Shingles
 
-Versi 2 kalkulator estimasi bundle shingles, dibuat dengan React 18, Vite 5, dan Tailwind CSS 3.
+Situs interaktif untuk GNET Atap Shingles: animasi pembuka, rumah dengan atap yang bisa diganti, etalase lembaran, rancang bentuk atap, kalkulator kebutuhan, data teknis, panduan kemiringan, dan peta cabang.
 
-## Mengubah angka (tanpa menyentuh kode lain)
+## Menjalankan
 
-Semua angka yang sering diubah ada di **`src/config.js`**:
-
-| Pengaturan | Isi |
-|---|---|
-| `WASTE_REKOMENDASI` | Rekomendasi waste (%) per bentuk bidang: persegi panjang, trapesium, segitiga, luas aktual |
-| `PRODUCTS` | Tipe shingles dan cakupan m²/bundle |
-| `SUDUT_MIN`, `SUDUT_MAX`, `SUDUT_LANDAI` | Batas sudut dan batas peringatan atap landai |
-
-## Menjalankan di komputer
-
-Butuh Node.js 18 atau lebih baru.
+Butuh Node.js 20.19 atau 22.12 ke atas.
 
 ```bash
 npm install
-npm run dev
+npm start        # versi jadi: seperti yang dilihat pengunjung, paling cepat
+npm run dev      # versi pengembangan: berubah langsung saat kode disimpan, tetapi jalannya lebih berat
+npm test         # 47 uji hitungan
+npm run build    # hasilnya di folder dist
 ```
 
-Buka alamat yang muncul di terminal (biasanya http://localhost:5173).
+Untuk menilai kelancaran, pakai `npm start`. Pastikan zoom peramban 100% (Ctrl + 0).
 
-## Deploy ke Vercel
+Hasil build bisa diunggah ke hosting mana pun, di akar domain maupun subfolder. Untuk Vercel, `vercel.json` sudah disiapkan: cukup push ke repo.
 
-1. Ganti isi repo lama dengan seluruh isi folder ini (hapus `index.html` lama yang berisi kalkulator versi 1).
-2. `git add .` → `git commit -m "kalkulator v2 react"` → `git push`.
-3. Vercel otomatis menjalankan `npm run build` dan menayangkan folder `dist` (sudah diatur di `vercel.json`).
-4. Jika masih tampil halaman kosong/404, buka **Project → Settings → Build and Deployment** lalu pastikan
-   **Framework Preset = Vite**, **Build Command = `npm run build`**, **Output Directory = `dist`**.
+## Susunan folder
 
-## Struktur
+| Folder | Isi |
+| --- | --- |
+| `src/kalkulator` | Kalkulator Anda. `config.js`, `lib`, dan `components` sama persis dengan proyek gnet-kalkulator-atap |
+| `src/map` | Peta cabang Anda; tampilan dan cara kerjanya tidak diubah |
+| `src/intro` | Animasi pembuka |
+| `src/data` | Data dan tulisan situs: produk, kemiringan, keunggulan, FAQ, menu |
+| `src/components` | Tampilan, satu folder per bagian halaman |
+| `src/three`, `src/roof` | Panggung 3D dan geometri atapnya |
+| `src/store` | Pilihan motif, warna, dan bentuk untuk model 3D |
+| `src/styles` | Warna, huruf, skala, dan gaya cetak |
+| `public` | Gambar hasil render, tekstur, dan data peta |
+| `tests` | Uji rumus kalkulator, titipan pilihan, dan geometri |
 
-```
-src/
-  config.js              ← angka yang bisa diubah
-  lib/calc.js            ← rumus luas, sudut, waste per bidang, total bundle
-  lib/summary.js         ← teks "Salin ringkasan"
-  components/
-    ProjectInfo.jsx      ← 01 Informasi proyek, tipe shingles, bentuk atap
-    PlaneCard.jsx        ← kartu tiap bidang atap
-    ResultPanel.jsx      ← 03 Hasil estimasi
-    diagrams.jsx         ← ilustrasi ukur bidang & tampak samping
-```
+## Yang paling sering diubah
 
-## Karakter asisten
+**Luas per bundle dan waste.** `src/kalkulator/config.js`, sama seperti sebelumnya. Etalase, data teknis, dan FAQ membaca luas per bundle dari berkas yang sama.
 
-Karakter kontraktor di pojok kanan bawah ada di `src/components/MascotFigure.jsx` (gambar SVG) dan
-`src/components/Mascot.jsx` (logika pose & balon kata, animasi pakai library [Motion](https://motion.dev)).
+**Skala tampilan.** `--skala` di `src/styles/index.css`. Nilainya 85% untuk komputer; ponsel dan tablet tetap 100%. Semua ukuran piksel di CSS diubah menjadi rem saat build (`tools/ukuran-lentur.js`), jadi seluruh situs mengikuti satu angka itu. Jarak isi ke tepi layar ada di `--tepi`, tepat di bawahnya.
 
-| Kondisi | Pose | Pesan |
-|---|---|---|
-| Baru dibuka | Melambai | Salam pembuka |
-| Ukuran belum lengkap | Memegang meteran | Jumlah bidang yang belum lengkap |
-| Ada input salah | Menggaruk helm | Jumlah bidang yang perlu dicek |
-| Hasil lengkap | Jempol + lompat kecil | Total bundle & tipe produk |
+**Ukuran, berat, warna, dan deskripsi produk.** `src/data/products.js`.
 
-- Kalimat pesan bisa diubah di fungsi `getMessage` dalam `Mascot.jsx`.
-- Di HP karakter mulai sebagai avatar bulat kecil; ketuk untuk membuka. Tombol "–" untuk memperkecil.
-- Pada layar ≥1280px, konten digeser sedikit ke kiri supaya karakter tidak menutupi panel hasil.
-- Animasi otomatis dimatikan bila perangkat memakai pengaturan "kurangi gerakan".
+**Nomor WhatsApp dan menu.** `src/data/site.js`.
 
-## Rumus
+**Cabang di peta.** Ganti `public/peta/data/cabang_lokasi_koordinat.xlsx`. Kolomnya tetap: nama cabang, area, latitude, longitude.
 
-- Luas bidang: persegi = a × t, trapesium = (a + b) ÷ 2 × t, segitiga = a × t ÷ 2
-- Dari denah: luas ÷ cos(sudut). Bila sudut tidak diketahui: sudut = arctan(tinggi ÷ alas)
-- Tiap bidang: luas order = luas × (1 + waste bidang ÷ 100)
-- Jumlah bundle = pembulatan ke atas (Σ luas order ÷ cakupan per bundle)
+## Kalkulator
+
+`Kalkulator.jsx` adalah `App.jsx` Anda dengan tiga penyesuaian yang ditandai `SITUS`:
+
+1. Motif, bentuk, dan sudut dari bagian lain halaman bisa diterima, dan selalu bisa dibatalkan (`titipan.js`).
+2. Asisten dan bar ringkas di ponsel hanya tampil selama kalkulator ada di layar.
+3. Cetak / PDF hanya mencetak kalkulator. Di peramban yang tidak bisa mencetak, ringkasannya diunduh sebagai PDF (`cetak.js`, `src/utils/laporan.js`).
+
+`kalkulator.css` memuat warna dan animasi dari `tailwind.config.js` aslinya.
+
+## Animasi pembuka
+
+Lima detik, diputar setiap kali website dibuka. `index.html` memutuskannya sebelum halaman digambar, jadi tidak ada kilatan halaman kosong.
+
+- `?intro=off` di alamat melewatinya, berguna saat mengerjakan bagian lain.
+- Pengunjung bisa melewatinya dengan tombol Lewati, papan ketik, atau dengan menggulir.
+- Geraknya ada di `src/intro/timeline.js`, dibagi per adegan dengan waktunya masing-masing. Latar atapnya digambar WebGL (`roofLight.js`); tanpa WebGL dipakai latar polos dengan gerak yang sama.
+- Bentuk logo diambil dari `src/components/layout/wordmark.js`, jadi tidak pernah berbeda dengan logo di navigasi.
+- Dengan pengaturan "kurangi gerakan", logo hanya muncul dan menghilang.
+
+## Kinerja
+
+- Selama animasi pembuka tidak ada pekerjaan lain yang berjalan.
+- Lembaran di bagian Keunggulan dan Produk adalah gambar hasil render Blender (`public/gambar`). Yang bergerak hanya letaknya, jadi menggulir tidak menggambar ulang apa pun.
+- Rumah di halaman pembuka, Rancang atap, dan peta memakai WebGL. Ketiganya disiapkan satu per satu di waktu luang lewat `src/utils/antrean.js`, tidak pernah saat halaman sedang digulir. Sampai siap, yang terlihat adalah foto dari adegan yang sama.
+- Selama digulir, angin di halaman pembuka dan gerakan air di peta berhenti sejenak (`src/utils/gulir.js`).
+- Tanpa WebGL setiap panggung punya gambar pengganti. Untuk mencobanya, tambahkan `?webgl=off`.
+
+Huruf: Plus Jakarta Sans dan Poppins (lisensi OFL).

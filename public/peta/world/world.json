@@ -1,0 +1,489 @@
+{
+ "version": 3,
+ "projection": {
+  "type": "equirectangular",
+  "lon0": 118,
+  "lat0": -2.5,
+  "km_per_degree": 111.32,
+  "_note": "1 unit = 1 km. three.js: x = (lon-118)*111.32, z = -(lat+2.5)*111.32, y = elevasi_km * vertical_exaggeration"
+ },
+ "vertical_exaggeration": 1.75,
+ "credits": "Citra NASA Blue Marble · Elevasi GEBCO · Laut NOAA ETOPO 2022 · Garis pantai © OpenStreetMap",
+ "base": {
+  "bbox": [90, -15, 146, 11],
+  "glb": "relief.glb",
+  "chunk_deg": 4,
+  "darat": "darat.webp",
+  "pantai": "pantai.webp",
+  "laut": "laut.webp",
+  "laut_rows": [951, 16],
+  "relief": "relief.webp",
+  "relief_rows": [1560, 16]
+ },
+ "around": {
+  "bbox": [48, -52, 180, 58],
+  "darat": "sekitar.webp",
+  "laut": "sekitar_laut.webp",
+  "rows": [1540, 16]
+ },
+ "detail": {
+  "dir": "darat/",
+  "deg": 4,
+  "origin": [90, 11],
+  "px": 768,
+  "gutter": 8,
+  "tiles": ["00_00", "00_01", "01_00", "01_01", "01_02", "01_05", "02_00", "02_01", "02_02", "02_03", "03_00", "03_01", "03_02", "03_03", "03_04", "03_05", "04_00", "04_01", "04_02", "04_03", "04_04", "05_00", "05_01", "05_02", "05_03", "05_04", "06_00", "06_01", "06_02", "06_03", "06_04", "06_05", "07_00", "07_01", "07_02", "07_03", "07_04", "07_05", "08_00", "08_01", "08_02", "08_03", "08_04", "08_05", "08_06", "09_00", "09_01", "09_02", "09_03", "09_04", "09_05", "09_06", "10_01", "10_02", "10_03", "10_04", "10_05", "10_06", "11_00", "11_01", "11_02", "11_03", "11_04", "11_05", "11_06", "12_00", "12_03", "12_04", "12_05", "12_06", "13_00", "13_02", "13_03", "13_04", "13_05", "13_06"]
+ },
+ "islands": {
+  "raster": "islands.png?v=3",
+  "step_deg": 0.05,
+  "bbox": [90.0, -15.0, 146.0, 11.0],
+  "groups": [
+   {
+    "id": 1,
+    "name": "Sumatera",
+    "frame": [95.0, -6.2, 108.4, 6.0]
+   },
+   {
+    "id": 2,
+    "name": "Jawa",
+    "frame": [105.0, -8.9, 114.7, -5.7]
+   },
+   {
+    "id": 3,
+    "name": "Bali & Nusa Tenggara",
+    "frame": [114.4, -11.1, 125.4, -7.9]
+   },
+   {
+    "id": 4,
+    "name": "Kalimantan",
+    "frame": [108.5, -4.3, 119.4, 7.2]
+   },
+   {
+    "id": 5,
+    "name": "Sulawesi",
+    "frame": [118.7, -6.3, 125.8, 3.9]
+   },
+   {
+    "id": 6,
+    "name": "Maluku",
+    "frame": [124.9, -8.5, 135.2, 3.0]
+   },
+   {
+    "id": 7,
+    "name": "Papua",
+    "frame": [130.8, -9.2, 141.2, -0.2]
+   }
+  ]
+ },
+ "branches": [
+  {
+   "row": 2,
+   "no": 1,
+   "name": "Bali",
+   "area": "INDONESIA TIMUR",
+   "lat": -8.66667,
+   "lon": 115.21663
+  },
+  {
+   "row": 3,
+   "no": 2,
+   "name": "Singaraja",
+   "area": "INDONESIA TIMUR",
+   "lat": -8.112,
+   "lon": 115.0882
+  },
+  {
+   "row": 4,
+   "no": 3,
+   "name": "Mataram",
+   "area": "INDONESIA TIMUR",
+   "lat": -8.5833,
+   "lon": 116.1167
+  },
+  {
+   "row": 5,
+   "no": 4,
+   "name": "Kupang",
+   "area": "INDONESIA TIMUR",
+   "lat": -10.21667,
+   "lon": 123.6
+  },
+  {
+   "row": 6,
+   "no": 5,
+   "name": "Lombok",
+   "area": "INDONESIA TIMUR",
+   "lat": -8.7,
+   "lon": 116.3
+  },
+  {
+   "row": 7,
+   "no": 6,
+   "name": "Jakarta",
+   "area": "JAWA BARAT",
+   "lat": -6.1777,
+   "lon": 106.8403
+  },
+  {
+   "row": 8,
+   "no": 7,
+   "name": "Jakarta Barat",
+   "area": "JAWA BARAT",
+   "lat": -6.1676,
+   "lon": 106.7673
+  },
+  {
+   "row": 9,
+   "no": 8,
+   "name": "Jakarta Timur",
+   "area": "JAWA BARAT",
+   "lat": -6.2521,
+   "lon": 106.884
+  },
+  {
+   "row": 10,
+   "no": 9,
+   "name": "Tangerang",
+   "area": "JAWA BARAT",
+   "lat": -6.17944,
+   "lon": 106.62991
+  },
+  {
+   "row": 11,
+   "no": 10,
+   "name": "Bandung",
+   "area": "JAWA BARAT",
+   "lat": -6.9175,
+   "lon": 107.62444
+  },
+  {
+   "row": 12,
+   "no": 11,
+   "name": "Serang",
+   "area": "JAWA BARAT",
+   "lat": -6.12563,
+   "lon": 106.14999
+  },
+  {
+   "row": 13,
+   "no": 12,
+   "name": "Cirebon",
+   "area": "JAWA BARAT",
+   "lat": -6.75,
+   "lon": 108.55
+  },
+  {
+   "row": 14,
+   "no": 13,
+   "name": "Tasikmalaya",
+   "area": "JAWA BARAT",
+   "lat": -7.35,
+   "lon": 108.21667
+  },
+  {
+   "row": 15,
+   "no": 14,
+   "name": "Sukabumi",
+   "area": "JAWA BARAT",
+   "lat": -6.95,
+   "lon": 106.93333
+  },
+  {
+   "row": 16,
+   "no": 15,
+   "name": "Semarang",
+   "area": "JAWA TENGAH & DIY",
+   "lat": -6.9667,
+   "lon": 110.4167
+  },
+  {
+   "row": 17,
+   "no": 16,
+   "name": "Tegal",
+   "area": "JAWA TENGAH & DIY",
+   "lat": -6.8686,
+   "lon": 109.1129
+  },
+  {
+   "row": 18,
+   "no": 17,
+   "name": "Purwokerto",
+   "area": "JAWA TENGAH & DIY",
+   "lat": -7.4278,
+   "lon": 109.2417
+  },
+  {
+   "row": 19,
+   "no": 18,
+   "name": "Yogyakarta",
+   "area": "JAWA TENGAH & DIY",
+   "lat": -7.8,
+   "lon": 110.375
+  },
+  {
+   "row": 20,
+   "no": 19,
+   "name": "Surabaya",
+   "area": "JAWA TIMUR",
+   "lat": -7.26667,
+   "lon": 112.71667
+  },
+  {
+   "row": 21,
+   "no": 20,
+   "name": "Jember",
+   "area": "JAWA TIMUR",
+   "lat": -8.25,
+   "lon": 113.65
+  },
+  {
+   "row": 22,
+   "no": 21,
+   "name": "Madiun",
+   "area": "JAWA TIMUR",
+   "lat": -7.63333,
+   "lon": 111.53333
+  },
+  {
+   "row": 23,
+   "no": 22,
+   "name": "Kediri",
+   "area": "JAWA TIMUR",
+   "lat": -7.83333,
+   "lon": 112.01667
+  },
+  {
+   "row": 24,
+   "no": 23,
+   "name": "Samarinda",
+   "area": "KALIMANTAN",
+   "lat": -0.43333,
+   "lon": 117.18333
+  },
+  {
+   "row": 25,
+   "no": 24,
+   "name": "Berau",
+   "area": "KALIMANTAN",
+   "lat": 2.15361,
+   "lon": 117.49694
+  },
+  {
+   "row": 26,
+   "no": 25,
+   "name": "Balikpapan",
+   "area": "KALIMANTAN",
+   "lat": -1.16667,
+   "lon": 116.88333
+  },
+  {
+   "row": 27,
+   "no": 26,
+   "name": "Banjarmasin",
+   "area": "KALIMANTAN",
+   "lat": -3.32444,
+   "lon": 114.59102
+  },
+  {
+   "row": 28,
+   "no": 27,
+   "name": "Palangkaraya",
+   "area": "KALIMANTAN",
+   "lat": -1.76979,
+   "lon": 113.73126
+  },
+  {
+   "row": 29,
+   "no": 28,
+   "name": "Pontianak",
+   "area": "KALIMANTAN",
+   "lat": -0.08333,
+   "lon": 109.36667
+  },
+  {
+   "row": 30,
+   "no": 29,
+   "name": "Singkawang",
+   "area": "KALIMANTAN",
+   "lat": 0.90734,
+   "lon": 109.00103
+  },
+  {
+   "row": 31,
+   "no": 30,
+   "name": "Makassar",
+   "area": "SULAWESI",
+   "lat": -5.15,
+   "lon": 119.45
+  },
+  {
+   "row": 32,
+   "no": 31,
+   "name": "Manado",
+   "area": "SULAWESI",
+   "lat": 1.51667,
+   "lon": 124.88333
+  },
+  {
+   "row": 33,
+   "no": 32,
+   "name": "Kotamobagu",
+   "area": "SULAWESI",
+   "lat": 0.68915,
+   "lon": 124.32678
+  },
+  {
+   "row": 34,
+   "no": 33,
+   "name": "Gorontalo",
+   "area": "SULAWESI",
+   "lat": 0.53333,
+   "lon": 123.1
+  },
+  {
+   "row": 35,
+   "no": 34,
+   "name": "Kendari",
+   "area": "SULAWESI",
+   "lat": -3.98333,
+   "lon": 122.5
+  },
+  {
+   "row": 36,
+   "no": 35,
+   "name": "Palu",
+   "area": "SULAWESI",
+   "lat": -0.86972,
+   "lon": 119.9
+  },
+  {
+   "row": 37,
+   "no": 36,
+   "name": "Palembang",
+   "area": "SUMATERA BAGIAN SELATAN",
+   "lat": -3,
+   "lon": 104.71667
+  },
+  {
+   "row": 38,
+   "no": 37,
+   "name": "Linggau",
+   "area": "SUMATERA BAGIAN SELATAN",
+   "lat": -3.29308,
+   "lon": 102.85503
+  },
+  {
+   "row": 39,
+   "no": 38,
+   "name": "Lampung",
+   "area": "SUMATERA BAGIAN SELATAN",
+   "lat": -5.41667,
+   "lon": 105.25
+  },
+  {
+   "row": 40,
+   "no": 39,
+   "name": "Bengkulu",
+   "area": "SUMATERA BAGIAN SELATAN",
+   "lat": -3.81667,
+   "lon": 102.31667
+  },
+  {
+   "row": 41,
+   "no": 40,
+   "name": "Bangka",
+   "area": "SUMATERA BAGIAN SELATAN",
+   "lat": -2.13333,
+   "lon": 106.13333
+  },
+  {
+   "row": 42,
+   "no": 41,
+   "name": "Jambi",
+   "area": "SUMATERA BAGIAN SELATAN",
+   "lat": -1.61667,
+   "lon": 103.65
+  },
+  {
+   "row": 43,
+   "no": 42,
+   "name": "Muara Bungo",
+   "area": "SUMATERA BAGIAN SELATAN",
+   "lat": -1.48,
+   "lon": 102.13
+  },
+  {
+   "row": 44,
+   "no": 43,
+   "name": "Pekanbaru",
+   "area": "SUMATERA BAGIAN TENGAH",
+   "lat": 0.53333,
+   "lon": 101.46667
+  },
+  {
+   "row": 45,
+   "no": 44,
+   "name": "Padang",
+   "area": "SUMATERA BAGIAN TENGAH",
+   "lat": -0.98333,
+   "lon": 100.45
+  },
+  {
+   "row": 46,
+   "no": 45,
+   "name": "Medan",
+   "area": "SUMATERA BAGIAN TENGAH",
+   "lat": 3.65,
+   "lon": 98.66667
+  },
+  {
+   "row": 47,
+   "no": 46,
+   "name": "Tanjung Pinang",
+   "area": "SUMATERA BAGIAN TENGAH",
+   "lat": 0.91683,
+   "lon": 104.44329
+  },
+  {
+   "row": 48,
+   "no": 47,
+   "name": "Tanjung Uncang",
+   "area": "SUMATERA BAGIAN TENGAH",
+   "lat": 1.05837,
+   "lon": 103.91883
+  },
+  {
+   "row": 49,
+   "no": 49,
+   "name": "Tribuana",
+   "area": "SUMATERA BAGIAN TENGAH",
+   "lat": 1.05211,
+   "lon": 104.02851
+  },
+  {
+   "row": 50,
+   "no": 50,
+   "name": "Tribuana Pekanbaru",
+   "area": "SUMATERA BAGIAN TENGAH",
+   "lat": 0.53333,
+   "lon": 101.46667
+  },
+  {
+   "row": 51,
+   "no": 51,
+   "name": "GNET Experience",
+   "area": "PUSAT",
+   "lat": -6.2247,
+   "lon": 106.8095
+  },
+  {
+   "row": 52,
+   "no": 52,
+   "name": "Jayapura",
+   "area": "INDONESIA TIMUR",
+   "lat": -2.53371,
+   "lon": 140.71813
+  }
+ ]
+}
